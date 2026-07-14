@@ -24,13 +24,16 @@
 (function () {
   'use strict';
 
+  // Set to true to re-enable the "Install App" button + prompt capture.
+  var ENABLE_INSTALL_APP = false;
+
   var LOADER_FIREBASE_CONFIG = {
-    apiKey: "AIzaSyA3gXYIGxSMzKYyY-TpK1i05jDjaHJ8km8",
-  authDomain: "gumtala-skg.firebaseapp.com",
-  projectId: "gumtala-skg",
-  storageBucket: "gumtala-skg.firebasestorage.app",
-  messagingSenderId: "1065356501378",
-  appId: "1:1065356501378:web:ec59829f02efffbc80af9b"
+    apiKey: "AIzaSyASgYrMpJMoWvWSRmyMH5jw4txjdVpFDc8",
+    authDomain: "gumtala-village-5e2cd.firebaseapp.com",
+    projectId: "gumtala-village-5e2cd",
+    storageBucket: "gumtala-village-5e2cd.firebasestorage.app",
+    messagingSenderId: "491125483258",
+    appId: "1:491125483258:web:0c262ba6b6f3b576a08b43"
   };
 
   var SAFETY_TIMEOUT_MS = 4000; // never let a slow/offline Firestore call trap a visitor behind the overlay
@@ -102,7 +105,7 @@
   // network-first, only enough for Chrome's install prompt — it does
   // NOT cache live data pages).
   // ---------------------------------------------------------------------
-  if ('serviceWorker' in navigator) {
+  if (ENABLE_INSTALL_APP && 'serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('sw.js').catch(function () {
         // Fails quietly on file:// (local testing) or if sw.js 404s —
@@ -157,14 +160,20 @@
     document.body.appendChild(installBtn);
   }
 
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault(); // stop Chrome's own mini-infobar; we show our own button instead
-    deferredInstallPrompt = e;
-    showInstallButton();
-  });
+  if (ENABLE_INSTALL_APP) {
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); // stop Chrome's own mini-infobar; we show our own button instead
+      deferredInstallPrompt = e;
+      showInstallButton();
+    });
 
-  window.addEventListener('appinstalled', function () {
-    deferredInstallPrompt = null;
-    hideInstallButton();
-  });
+    window.addEventListener('appinstalled', function () {
+      deferredInstallPrompt = null;
+      hideInstallButton();
+    });
+  }
+  // When ENABLE_INSTALL_APP is false, beforeinstallprompt is left alone
+  // (not preventDefault'd), so Chrome's own default mini-infobar/menu
+  // behavior applies instead of our custom button — and no button is
+  // ever created.
 })();
